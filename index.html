@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rutina</title>
+<meta name="theme-color" content="#141C1E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --marea:#141C1E;
+    --marea-alta:#1E282A;
+    --marea-borde:#2C393B;
+    --espuma:#E8EDE9;
+    --niebla:#93A5A2;
+    --alga:#7FB3A3;
+    --ambar:#C9A227;
+    --serif:"IBM Plex Serif",Georgia,serif;
+    --sans:"IBM Plex Sans",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--marea);color:var(--espuma);font-family:var(--sans);
+    font-size:16px;line-height:1.55;overscroll-behavior:none;
+  }
+  #app{
+    min-height:100%;display:flex;flex-direction:column;
+    max-width:560px;margin:0 auto;
+    padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));
+  }
+  .oculto{display:none !important}
+
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--niebla);
+  }
+
+  /* ---------- INICIO ---------- */
+  .inicio-cab{padding:28px 0 22px;border-bottom:1px solid var(--marea-borde)}
+  .inicio-cab h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;margin-top:10px}
+  .inicio-cab p{color:var(--niebla);font-size:14px;margin-top:10px;max-width:38ch}
+
+  .modos{display:flex;flex-direction:column;gap:10px;padding:22px 0}
+  .modo{
+    display:block;width:100%;text-align:left;cursor:pointer;
+    background:var(--marea-alta);border:1px solid var(--marea-borde);border-radius:4px;
+    padding:16px 18px;color:inherit;font-family:inherit;font-size:16px;
+    transition:border-color .18s ease,background .18s ease;
+  }
+  .modo:hover,.modo:focus-visible{border-color:var(--alga);background:#222E30}
+  .modo-fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .modo-nombre{font-family:var(--serif);font-size:19px}
+  .modo-dur{font-family:var(--mono);font-size:12px;color:var(--alga);white-space:nowrap}
+  .modo-desc{color:var(--niebla);font-size:13px;margin-top:6px}
+  .modo-bloques{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--niebla);margin-top:8px}
+
+  .ajustes{border-top:1px solid var(--marea-borde);padding-top:18px;margin-top:auto}
+  .ajuste{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 0;font-size:14px}
+  .ajuste-lbl{color:var(--espuma)}
+  .ajuste-sub{color:var(--niebla);font-size:12px;margin-top:2px}
+  .interruptor{
+    position:relative;width:46px;height:26px;flex:0 0 auto;border-radius:13px;cursor:pointer;
+    background:var(--marea-borde);border:1px solid var(--marea-borde);transition:background .18s ease;
+  }
+  .interruptor[aria-checked="true"]{background:var(--alga);border-color:var(--alga)}
+  .interruptor::after{
+    content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+    background:var(--marea);transition:transform .18s ease;
+  }
+  .interruptor[aria-checked="true"]::after{transform:translateX(20px)}
+  .cadencias{display:flex;gap:7px}
+  .cad{
+    font-family:var(--mono);font-size:13px;padding:7px 11px;border-radius:3px;cursor:pointer;
+    background:transparent;border:1px solid var(--marea-borde);color:var(--niebla);
+  }
+  .cad[aria-pressed="true"]{border-color:var(--alga);color:var(--alga)}
+  .pie{color:var(--niebla);font-size:11.5px;line-height:1.5;padding:20px 0 4px;border-top:1px solid var(--marea-borde);margin-top:18px}
+
+  /* ---------- SESIÓN ---------- */
+  #sesion{flex:1;display:flex;flex-direction:column;padding-top:6px}
+  .ses-cab{display:flex;align-items:center;gap:14px;padding-bottom:16px}
+  .bloque-marca{
+    font-family:var(--mono);font-size:13px;width:30px;height:30px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--alga);color:var(--alga);border-radius:3px;
+  }
+  .ses-bloque{flex:1;font-size:12.5px;color:var(--niebla);letter-spacing:.02em}
+  .ses-cuenta{font-family:var(--mono);font-size:12px;color:var(--niebla)}
+  .salir{
+    background:none;border:none;color:var(--niebla);cursor:pointer;
+    font-family:var(--mono);font-size:12px;padding:6px 2px 6px 8px;
+  }
+  .salir:hover{color:var(--espuma)}
+
+  .barra{height:2px;background:var(--marea-borde);border-radius:2px;overflow:hidden}
+  .barra i{display:block;height:100%;background:var(--alga);width:0;transition:width .3s linear}
+
+  .tarjeta{flex:1;display:flex;flex-direction:column;padding-top:22px;animation:entra .22s ease}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ej-nombre{font-family:var(--serif);font-size:26px;font-weight:400;line-height:1.2}
+  .ej-dosis{font-family:var(--mono);font-size:12.5px;color:var(--alga);margin-top:8px;letter-spacing:.02em}
+
+  .reloj{padding:26px 0 20px;text-align:center}
+  .fase{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--niebla);min-height:20px}
+  .cuenta{font-family:var(--mono);font-size:72px;font-weight:400;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:10px}
+  .cuenta.pausa{color:var(--niebla)}
+  .ronda{font-family:var(--mono);font-size:12px;color:var(--niebla);margin-top:10px;min-height:18px}
+
+  .ej-texto{font-size:14.5px;color:var(--espuma);opacity:.92}
+  .criterio{
+    margin-top:16px;padding:13px 15px;border-left:2px solid var(--ambar);
+    background:rgba(201,162,39,.07);border-radius:0 3px 3px 0;
+  }
+  .criterio .eyebrow{color:var(--ambar);display:block;margin-bottom:5px}
+  .criterio p{font-size:13.5px;color:var(--espuma);opacity:.9}
+
+  .controles{display:flex;gap:10px;align-items:stretch;padding-top:22px;margin-top:auto}
+  .btn{
+    font-family:var(--sans);font-size:15px;cursor:pointer;border-radius:4px;
+    border:1px solid var(--marea-borde);background:var(--marea-alta);color:var(--espuma);
+    padding:15px 10px;transition:border-color .18s ease;
+  }
+  .btn:hover,.btn:focus-visible{border-color:var(--alga)}
+  .btn-lateral{flex:0 0 58px;font-family:var(--mono);font-size:16px;color:var(--niebla)}
+  .btn-principal{flex:1;border-color:var(--alga);color:var(--alga)}
+  .btn:disabled{opacity:.32;cursor:default;border-color:var(--marea-borde)}
+
+  /* ---------- MAREA (pacer) ---------- */
+  .marea-caja{
+    position:relative;flex:1;min-height:210px;margin:20px 0 6px;
+    border:1px solid var(--marea-borde);border-radius:4px;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .agua{
+    position:absolute;left:0;right:0;bottom:0;height:0%;
+    background:linear-gradient(180deg,rgba(127,179,163,.30),rgba(127,179,163,.13));
+    border-top:1px solid var(--alga);
+  }
+  .marea-txt{position:relative;text-align:center}
+  .marea-txt .fase{font-size:14px}
+  .marea-txt .cuenta{font-size:52px;margin-top:6px}
+  .marea-datos{
+    display:flex;justify-content:space-between;font-family:var(--mono);
+    font-size:12px;color:var(--niebla);padding-top:12px;
+  }
+
+  /* ---------- FIN ---------- */
+  #fin{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px}
+  #fin h2{font-family:var(--serif);font-weight:400;font-size:28px}
+  #fin p{color:var(--niebla);font-size:14.5px;max-width:34ch;margin:0 auto}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INICIO -->
+  <section id="inicio">
+    <header class="inicio-cab">
+      <span class="eyebrow">Rutina diaria</span>
+      <h1>Cadera, diafragma<br>y respiración</h1>
+      <p>Elige la sesión. La app lleva los tiempos, los lados y las rondas.</p>
+    </header>
+    <div class="modos" id="modos"></div>
+
+    <div class="ajustes">
+      <span class="eyebrow">Ajustes</span>
+      <div class="ajuste">
+        <div><div class="ajuste-lbl">Avisos sonoros</div><div class="ajuste-sub">Cambio de fase y últimos 3 s</div></div>
+        <div class="interruptor" id="sw-sonido" role="switch" tabindex="0" aria-checked="true"></div>
+      </div>
+      <div class="ajuste">
+        <div><div class="ajuste-lbl">Vibración</div><div class="ajuste-sub">Misma señal, sin sonido</div></div>
+        <div class="interruptor" id="sw-vibra" role="switch" tabindex="0" aria-checked="true"></div>
+      </div>
+      <div class="ajuste">
+        <div><div class="ajuste-lbl">Tono en la respiración</div><div class="ajuste-sub">Desactivado por defecto: interfiere</div></div>
+        <div class="interruptor" id="sw-tono" role="switch" tabindex="0" aria-checked="false"></div>
+      </div>
+      <div class="ajuste">
+        <div><div class="ajuste-lbl">Cadencia</div><div class="ajuste-sub">Inhalar / exhalar en segundos</div></div>
+        <div class="cadencias" id="cadencias"></div>
+      </div>
+    </div>
+
+    <p class="pie">Los criterios de parada aparecen en cada ejercicio. No son adorno: si un ejercicio irradia, quema u hormiguea, se sale de él.</p>
+  </section>
+
+  <!-- SESIÓN -->
+  <section id="sesion" class="oculto">
+    <div class="ses-cab">
+      <span class="bloque-marca" id="marca">A</span>
+      <span class="ses-bloque" id="bloque-nom"></span>
+      <span class="ses-cuenta" id="cuenta-ej"></span>
+      <button class="salir" id="btn-salir">Salir</button>
+    </div>
+    <div class="barra"><i id="barra"></i></div>
+
+    <div class="tarjeta" id="tarjeta">
+      <h2 class="ej-nombre" id="ej-nombre"></h2>
+      <p class="ej-dosis" id="ej-dosis"></p>
+
+      <!-- reloj estándar -->
+      <div class="reloj" id="reloj">
+        <div class="fase" id="fase"></div>
+        <div class="cuenta" id="cuenta">00:00</div>
+        <div class="ronda" id="ronda"></div>
+      </div>
+
+      <!-- pacer de marea -->
+      <div class="marea-caja oculto" id="marea-caja">
+        <div class="agua" id="agua"></div>
+        <div class="marea-txt">
+          <div class="fase" id="m-fase">Inhala</div>
+          <div class="cuenta" id="m-cuenta">4</div>
+        </div>
+      </div>
+      <div class="marea-datos oculto" id="marea-datos">
+        <span id="m-ciclos">Ciclo 0</span><span id="m-restante">5:00</span>
+      </div>
+
+      <div id="ej-cuerpo">
+        <p class="ej-texto" id="ej-texto"></p>
+        <div class="criterio" id="criterio">
+          <span class="eyebrow">Criterio</span>
+          <p id="ej-criterio"></p>
+        </div>
+      </div>
+
+      <div class="controles">
+        <button class="btn btn-lateral" id="btn-atras" aria-label="Ejercicio anterior">&#8592;</button>
+        <button class="btn btn-principal" id="btn-central">Empezar</button>
+        <button class="btn btn-lateral" id="btn-siguiente" aria-label="Siguiente ejercicio">&#8594;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIN -->
+  <section id="fin" class="oculto">
+    <span class="eyebrow">Sesión completa</span>
+    <h2 id="fin-titulo">Hecho</h2>
+    <p id="fin-texto">Quédate un momento tumbada antes de levantarte.</p>
+    <div class="controles"><button class="btn btn-principal" id="btn-volver">Volver al inicio</button></div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   DATOS — edita solo esta sección para cambiar la rutina
+   tipos: breathing | timed | bilateral | sequence | reps
+   ============================================================ */
+const BLOQUES = {
+  A:"Regulación autonómica",
+  B:"Descompresión superior y anterior",
+  C:"Glúteo profundo y cadera",
+  D:"Activación"
+};
+
+const RUTINA = [
+  { id:"a1", bloque:"A", tipo:"breathing", duracion:300,
+    nombre:"Respiración de resonancia",
+    dosis:"5 min · descanso constructivo",
+    texto:"Boca arriba, rodillas dobladas, pies a la anchura de las caderas. Manos en los costados de las costillas. Inhala por la nariz ensanchando costillas y espalda contra el suelo. Exhala sin empujar y sin meter tripa. Lengua en el paladar, dientes separados.",
+    criterio:"Si te mareas, acorta la inhalación, nunca la exhalación. El abdomen se suelta al exhalar; si lo contraes, refuerzas el patrón que quieres deshacer." },
+
+  { id:"b2", bloque:"B", tipo:"reps",
+    nombre:"Deslizamiento subcostal",
+    dosis:"3 respiraciones por punto · 3-4 puntos por lado",
+    texto:"Yemas de los dedos bajo el reborde costal. Al exhalar, deja que los dedos se hundan hacia dentro y hacia arriba sin forzar. Recorre el arco costal punto a punto.",
+    criterio:"Presión que te permita respirar con normalidad. Si contienes el aire, es demasiada." },
+
+  { id:"b3", bloque:"B", tipo:"timed", duracion:90,
+    nombre:"Suboccipitales",
+    dosis:"90 s · peso de la cabeza",
+    texto:"Tumbada, occipucio sobre dos pelotas de tenis atadas dentro de un calcetín, una a cada lado de la línea media, justo bajo el borde del cráneo. Solo el peso de la cabeza. Puedes añadir un «sí» muy pequeño con la barbilla. Exhalaciones largas.",
+    criterio:"Sal si aparece dolor de cabeza pulsátil, mareo o cualquier síntoma visual." },
+
+  { id:"b4", bloque:"B", tipo:"timed", duracion:90,
+    nombre:"Maseteros, temporal y galea",
+    dosis:"90 s · mandíbula entreabierta",
+    texto:"Nudillos en círculos suaves en la mandíbula. Luego yemas en la sien y en el cuero cabelludo, moviendo la piel sobre el hueso, sin frotar el pelo. Mandíbula entreabierta todo el tiempo.",
+    criterio:"Debe dar sensación de caída, no de amasado intenso." },
+
+  { id:"b5", bloque:"B", tipo:"bilateral", duracion:50,
+    lados:["Lado derecho atrás","Lado izquierdo atrás"],
+    nombre:"Zancada con pierna trasera extendida",
+    dosis:"50 s por lado",
+    texto:"Rodilla trasera apoyada y esa pierna estirada hacia atrás, no flexionada. Retroversión pélvica mantenida todo el ejercicio. Brazo del lado de la rodilla apoyada arriba, inclinación suave hacia el lado contrario al exhalar.",
+    criterio:"Debes notarlo en la ingle del lado atrasado. Si lo notas en la parte anterior del muslo, has perdido la retroversión. Cero arqueo lumbar." },
+
+  { id:"c6", bloque:"C", tipo:"sequence", rondas:1,
+    fases:[{txt:"Punto 1",s:40},{txt:"Cambia de punto",s:8},{txt:"Punto 2",s:40}],
+    nombre:"Presión con pelota",
+    dosis:"2 puntos · 40 s cada uno",
+    texto:"Boca arriba, rodillas dobladas, pelota blanda bajo el cuadrante superolateral del glúteo. Evita la línea entre la espina ilíaca posterosuperior y el isquion: por ahí pasa el ciático. Quieta sobre el punto, respirando hacia la pelvis.",
+    criterio:"Sal de inmediato si hay hormigueo, quemazón o irradiación por debajo del glúteo. Eso es compresión nerviosa, no que el músculo ceda." },
+
+  { id:"c7", bloque:"C", tipo:"sequence", rondas:3,
+    fases:[{txt:"Empuja al 20 %",s:8},{txt:"Suelta y exhala",s:5},{txt:"Aducción sostenida",s:25}],
+    nombre:"PIR de piramidal",
+    dosis:"3 rondas · lado derecho",
+    texto:"Figura 4: tobillo del lado afectado sobre la rodilla contraria, mano en la cara interna de la rodilla elevada. Empuja rodilla contra mano al 20 % de tu fuerza sin dejar de respirar. Suelta con una exhalación y lleva la rodilla en aducción hacia el hombro contrario, sosteniendo ahí el rango nuevo.",
+    criterio:"La aducción sostenida es la fase que da el resultado: sin ella la maniobra no capitaliza nada. Rango cómodo, nunca rango final doloroso." },
+
+  { id:"c8", bloque:"C", tipo:"reps",
+    nombre:"Parabrisas o 90-90",
+    dosis:"8-10 repeticiones lentas",
+    texto:"Giros lentos de rodillas de un lado a otro, tumbada o sentada en 90-90. Sin rebote y sin llegar al tope.",
+    criterio:"Movimiento libre. Si pincha en la ingle, reduce la amplitud." },
+
+  { id:"d9", bloque:"D", tipo:"reps",
+    nombre:"Puente de glúteo",
+    dosis:"2 × 10 · tempo lento",
+    texto:"Boca arriba, pies a la anchura de las caderas. Exhala al subir: primero retroversión y después elevas. Altura media, no máxima. Baja vértebra a vértebra.",
+    criterio:"Debe trabajar el glúteo. Si lo notas en isquiotibiales o lumbares, acerca los pies y baja la altura." },
+
+  { id:"d10", bloque:"D", tipo:"reps",
+    nombre:"Abducción en decúbito lateral",
+    dosis:"2 × 12 por lado · lento",
+    texto:"De lado, caderas y rodillas ligeramente flexionadas, pelvis estable sin rodar hacia atrás. Abre la rodilla superior manteniendo los pies juntos.",
+    criterio:"Si la pelvis bascula, estás compensando con cuadrado lumbar. Menos amplitud y más control." },
+
+  { id:"d11", bloque:"D", tipo:"timed", duracion:60,
+    nombre:"Postura del niño",
+    dosis:"60 s · 5 respiraciones largas",
+    texto:"De rodillas, glúteos hacia los talones, frente en el suelo o en un cojín. Inhala notando la expansión posterior de la pelvis. Exhala soltando el peso del cuerpo.",
+    criterio:"Cojín entre glúteos y talones si molesta la rodilla o la ingle." }
+];
+
+const MODOS = [
+  { id:"completa", nombre:"Completa", dur:"19 min", bloques:["A","B","C","D"],
+    desc:"La sesión de referencia. Regulación, descompresión, glúteo profundo y activación." },
+  { id:"express", nombre:"Express", dur:"5 min", bloques:["A"],
+    desc:"Solo el bloque de respiración. Es el que no se salta ningún día." },
+  { id:"perimenstrual", nombre:"Perimenstrual", dur:"15 min", bloques:["A","B","C"],
+    desc:"Sin activación ni progresiones nuevas. No es momento de explorar rango." },
+  { id:"posprandial", nombre:"Posprandial", dur:"5 min", bloques:["A"],
+    desc:"Respiración 60-90 min después de comer. Diana distinta: el patrón abdomino-frénico." }
+];
+
+/* ============================================================
+   ESTADO Y PREFERENCIAS
+   ============================================================ */
+const CADENCIAS = [ {i:3,e:6}, {i:4,e:5}, {i:4,e:6}, {i:4,e:8} ];
+const pref = {
+  sonido:true, vibra:true, tono:false, cadencia:2,
+  cargar(){ try{ Object.assign(this, JSON.parse(localStorage.getItem("rutina.pref")||"{}")); }catch(e){} },
+  guardar(){ try{ localStorage.setItem("rutina.pref", JSON.stringify(
+    {sonido:this.sonido,vibra:this.vibra,tono:this.tono,cadencia:this.cadencia})); }catch(e){} }
+};
+pref.cargar();
+
+let cola=[], idx=0, corriendo=false, pausado=false, finMs=0, restante=0;
+let tick=null, raf=null, wakeLock=null, audio=null;
+let fases=[], faseIdx=0;                       // para timed/bilateral/sequence
+let resp={fase:"in",inicio:0,ciclos:0,fin:0};  // para breathing
+
+const $ = id => document.getElementById(id);
+
+/* ============================================================
+   SEÑALES: audio, vibración, pantalla
+   ============================================================ */
+function initAudio(){
+  if(!audio){ try{ audio = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(audio && audio.state==="suspended") audio.resume();
+}
+function tono(freq, dur, vol){
+  if(!pref.sonido || !audio) return;
+  const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime;
+  o.type="sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol||0.16, t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function vibrar(p){ if(pref.vibra && navigator.vibrate) navigator.vibrate(p); }
+const senal = {
+  cambio(){ tono(494,0.35); vibrar(60); },
+  cuenta(){ tono(660,0.09,0.12); vibrar(25); },
+  finEj(){ tono(330,0.6); vibrar([70,60,70]); },
+  finSes(){ tono(392,0.5); setTimeout(()=>tono(294,0.9),320); vibrar([90,80,90,80,160]); },
+  respIn(){ if(pref.tono) tono(523,0.14,0.07); },
+  respOut(){ if(pref.tono) tono(392,0.14,0.07); }
+};
+async function pantallaOn(){
+  try{ if("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){}
+}
+function pantallaOff(){ try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock=null; }
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible" && corriendo && !wakeLock) pantallaOn();
+});
+
+/* ============================================================
+   INICIO
+   ============================================================ */
+function pintarInicio(){
+  $("modos").innerHTML = MODOS.map(m=>`
+    <button class="modo" data-modo="${m.id}">
+      <span class="modo-fila"><span class="modo-nombre">${m.nombre}</span><span class="modo-dur">${m.dur}</span></span>
+      <span class="modo-desc">${m.desc}</span>
+      <span class="modo-bloques">Bloques ${m.bloques.join(" · ")}</span>
+    </button>`).join("");
+  document.querySelectorAll("[data-modo]").forEach(b=>
+    b.addEventListener("click",()=>empezarModo(b.dataset.modo)));
+
+  $("cadencias").innerHTML = CADENCIAS.map((c,i)=>
+    `<button class="cad" data-cad="${i}" aria-pressed="${i===pref.cadencia}">${c.i}/${c.e}</button>`).join("");
+  document.querySelectorAll("[data-cad]").forEach(b=>b.addEventListener("click",()=>{
+    pref.cadencia = +b.dataset.cad; pref.guardar();
+    document.querySelectorAll("[data-cad]").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  }));
+
+  [["sw-sonido","sonido"],["sw-vibra","vibra"],["sw-tono","tono"]].forEach(([id,k])=>{
+    const el=$(id); el.setAttribute("aria-checked", pref[k]);
+    const alterna=()=>{ pref[k]=!pref[k]; el.setAttribute("aria-checked",pref[k]); pref.guardar();
+      if(pref[k] && k!=="vibra"){ initAudio(); tono(494,0.2); } };
+    el.addEventListener("click",alterna);
+    el.addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); alterna(); } });
+  });
+}
+
+function empezarModo(id){
+  const m = MODOS.find(x=>x.id===id);
+  cola = RUTINA.filter(e=>m.bloques.includes(e.bloque));
+  idx = 0; initAudio(); pantallaOn();
+  $("inicio").classList.add("oculto"); $("fin").classList.add("oculto");
+  $("sesion").classList.remove("oculto");
+  cargarEjercicio();
+}
+
+/* ============================================================
+   MOTOR DE SESIÓN
+   ============================================================ */
+function ej(){ return cola[idx]; }
+
+function construirFases(e){
+  if(e.tipo==="timed")     return [{txt:e.nombre, s:e.duracion, r:null}];
+  if(e.tipo==="bilateral") return e.lados.map(l=>({txt:l, s:e.duracion, r:null}));
+  if(e.tipo==="sequence"){
+    const out=[];
+    for(let r=1;r<=e.rondas;r++) e.fases.forEach(f=>out.push({txt:f.txt, s:f.s, r:e.rondas>1?`Ronda ${r} de ${e.rondas}`:null}));
+    return out;
+  }
+  return [];
+}
+
+function cargarEjercicio(){
+  pararRelojes(); corriendo=false; pausado=false;
+  const e = ej();
+  $("marca").textContent = e.bloque;
+  $("bloque-nom").textContent = BLOQUES[e.bloque];
+  $("cuenta-ej").textContent = String(idx+1).padStart(2,"0")+" / "+String(cola.length).padStart(2,"0");
+  $("barra").style.width = (idx/cola.length*100)+"%";
+  $("ej-nombre").textContent = e.nombre;
+  $("ej-dosis").textContent  = e.dosis;
+  $("ej-texto").textContent  = e.texto;
+  $("ej-criterio").textContent = e.criterio;
+  $("btn-atras").disabled = idx===0;
+
+  const esResp = e.tipo==="breathing";
+  $("marea-caja").classList.toggle("oculto",!esResp);
+  $("marea-datos").classList.toggle("oculto",!esResp);
+  $("reloj").classList.toggle("oculto", esResp || e.tipo==="reps");
+  $("agua").style.height="0%";
+
+  if(esResp){
+    const c=CADENCIAS[pref.cadencia];
+    $("m-fase").textContent="Inhala"; $("m-cuenta").textContent=c.i;
+    $("m-ciclos").textContent="Ciclo 0"; $("m-restante").textContent=fmt(e.duracion);
+    $("btn-central").textContent="Empezar";
+  } else if(e.tipo==="reps"){
+    $("btn-central").textContent="Hecho";
+  } else {
+    fases = construirFases(e); faseIdx=0;
+    $("fase").textContent = fases[0].txt;
+    $("ronda").textContent = fases[0].r || "";
+    $("cuenta").textContent = fmt(fases[0].s);
+    $("cuenta").classList.remove("pausa");
+    $("btn-central").textContent="Empezar";
+  }
+  $("tarjeta").style.animation="none"; void $("tarjeta").offsetWidth; $("tarjeta").style.animation="";
+}
+
+function fmt(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+function central(){
+  const e=ej();
+  if(e.tipo==="reps"){ siguiente(); return; }
+  if(!corriendo){ arrancarFase(); return; }
+  if(pausado){ finMs = Date.now()+restante*1000; pausado=false; $("cuenta").classList.remove("pausa");
+    $("btn-central").textContent="Pausar"; }
+  else { pausado=true; restante=(finMs-Date.now())/1000; $("cuenta").classList.add("pausa");
+    $("btn-central").textContent="Reanudar"; }
+}
+
+function arrancarFase(){
+  const e=ej(); corriendo=true; pausado=false; $("btn-central").textContent="Pausar";
+  if(e.tipo==="breathing"){ arrancarRespiracion(); return; }
+  const f=fases[faseIdx];
+  $("fase").textContent=f.txt; $("ronda").textContent=f.r||"";
+  finMs = Date.now()+f.s*1000; let ultimo=-1;
+  clearInterval(tick);
+  tick = setInterval(()=>{
+    if(pausado) return;
+    const seg=(finMs-Date.now())/1000;
+    const ent=Math.ceil(seg);
+    if(ent!==ultimo){
+      ultimo=ent; $("cuenta").textContent=fmt(seg);
+      if(ent<=3 && ent>0) senal.cuenta();
+    }
+    if(seg<=0){
+      clearInterval(tick); tick=null;
+      if(faseIdx < fases.length-1){ faseIdx++; senal.cambio(); arrancarFase(); }
+      else { senal.finEj(); siguiente(); }
+    }
+  },100);
+}
+
+function arrancarRespiracion(){
+  const e=ej(), c=CADENCIAS[pref.cadencia];
+  resp={fase:"in", inicio:Date.now(), ciclos:0, fin:Date.now()+e.duracion*1000};
+  senal.respIn();
+  let ultimo=-1;
+  const bucle=()=>{
+    if(!corriendo) return;
+    if(pausado){ raf=requestAnimationFrame(bucle); return; }
+    const ahora=Date.now();
+    const dur=(resp.fase==="in"?c.i:c.e)*1000;
+    let p=(ahora-resp.inicio)/dur;
+    if(p>=1){
+      if(resp.fase==="in"){ resp.fase="out"; senal.respOut(); }
+      else { resp.fase="in"; resp.ciclos++; $("m-ciclos").textContent="Ciclo "+resp.ciclos; senal.respIn(); }
+      resp.inicio=ahora; p=0;
+    }
+    const nivel = resp.fase==="in" ? p : 1-p;
+    $("agua").style.height = (8+nivel*84)+"%";
+    $("m-fase").textContent = resp.fase==="in" ? "Inhala" : "Exhala";
+    const quedan=Math.ceil((dur-(ahora-resp.inicio))/1000);
+    if(quedan!==ultimo){ ultimo=quedan; $("m-cuenta").textContent=Math.max(1,quedan); }
+    $("m-restante").textContent = fmt((resp.fin-ahora)/1000);
+    if(ahora>=resp.fin){ senal.finEj(); siguiente(); return; }
+    raf=requestAnimationFrame(bucle);
+  };
+  raf=requestAnimationFrame(bucle);
+}
+
+function pararRelojes(){ clearInterval(tick); tick=null; if(raf) cancelAnimationFrame(raf); raf=null; }
+
+function siguiente(){
+  pararRelojes();
+  if(idx < cola.length-1){ idx++; cargarEjercicio(); }
+  else terminar(true);
+}
+function atras(){ pararRelojes(); if(idx>0){ idx--; cargarEjercicio(); } }
+
+function terminar(completa){
+  pararRelojes(); corriendo=false; pantallaOff();
+  $("sesion").classList.add("oculto");
+  if(completa){
+    senal.finSes();
+    $("fin").classList.remove("oculto");
+  } else {
+    $("inicio").classList.remove("oculto");
+  }
+}
+
+/* ---------- eventos ---------- */
+$("btn-central").addEventListener("click",central);
+$("btn-siguiente").addEventListener("click",siguiente);
+$("btn-atras").addEventListener("click",atras);
+$("btn-salir").addEventListener("click",()=>{ if(confirm("¿Salir de la sesión?")) terminar(false); });
+$("btn-volver").addEventListener("click",()=>{
+  $("fin").classList.add("oculto"); $("inicio").classList.remove("oculto");
+});
+document.addEventListener("keydown",e=>{
+  if($("sesion").classList.contains("oculto")) return;
+  if(e.code==="Space"){ e.preventDefault(); central(); }
+  if(e.code==="ArrowRight") siguiente();
+  if(e.code==="ArrowLeft")  atras();
+});
+
+pintarInicio();
+</script>
+</body>
+</html>
